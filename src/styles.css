@@ -287,3 +287,28 @@ a { color: var(--primary); font-weight: 600; }
 .selo { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .selo-integral { background: var(--primary-soft); color: var(--primary); }
 .selo-metade { background: #fdf3df; color: #8a5a00; }
+
+/* Gerador com IA (painel admin) */
+textarea.input { resize: vertical; min-height: 84px; }
+.check-ia { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.check-ia input { width: 20px; height: 20px; accent-color: var(--primary); }
+.fontes-ia ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.fontes-ia a { overflow-wrap: anywhere; }
+.rascunhos-ia { display: flex; flex-direction: column; gap: 10px; }
+.rascunho-ia { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px dashed var(--primary); border-radius: 14px; }
+
+/* Missões de conteúdo (artigo / vídeo do YouTube) */
+.mission-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.conteudo { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.conteudo-botao { text-decoration: none; display: inline-block; }
+.video-ia { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.video-ia iframe { display: block; width: 100%; height: 100%; border: 0; }
+.progresso-conteudo { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.progresso-conteudo .hint { font-size: 13px; }
+.barra-conteudo { height: 8px; border-radius: 999px; background: var(--primary-soft); overflow: hidden; }
+.barra-conteudo span { display: block; height: 100%; background: var(--primary); transition: width 0.4s; }
+.conteudo .hint, .conteudo .error { font-size: 13px; }
+.link-rascunho { overflow-wrap: anywhere; font-size: 13px; }
+.artigo-ia { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.artigo-ia iframe { width: 100%; height: 70vh; min-height: 380px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.artigo-acoes { justify-content: space-between; }

@@ -45,6 +45,12 @@ export function diasParaExpirar(dataDisponivel: string): number {
   return Math.round((limite.getTime() - paraData(hoje()).getTime()) / 86_400_000);
 }
 
+/** Formata milissegundos como m:ss (ex.: 2:05). */
+export function formatarDuracao(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
 export function primeiroNome(nome: string): string {
   return nome.trim().split(/\s+/)[0] ?? nome;
 }

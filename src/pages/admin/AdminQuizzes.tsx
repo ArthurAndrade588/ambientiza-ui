@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { adminApi } from '../../services/api';
 import type { NivelDificuldade, Quiz, QuizRequest, Temas } from '../../types';
 import { hoje, mensagemErro, paraData } from '../../utils';
+import PainelIa from './PainelIa';
 
 const TEMAS: Record<Temas, string> = {
   GESTAO_RECICLAGEM: 'Gestão de resíduos e reciclagem',
@@ -30,6 +31,9 @@ export default function AdminQuizzes() {
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [temaIa, setTemaIa] = useState<Temas | ''>('');
+  const [nivelIa, setNivelIa] = useState<NivelDificuldade | ''>('');
+  const [quantidadeIa, setQuantidadeIa] = useState(5);
 
   const carregar = () => adminApi.listarQuizzes().then(setQuizzes).catch((e) => setErro(mensagemErro(e)));
   useEffect(() => {
@@ -48,6 +52,21 @@ export default function AdminQuizzes() {
   function marcarCorreta(i: number, k: number) {
     const p = form.perguntas[i];
     alterarPergunta(i, { alternativas: p.alternativas.map((a, j) => ({ ...a, correta: j === k })) });
+  }
+
+  async function gerarComIa(pedido: string, usarNoticias: boolean) {
+    const r = await adminApi.gerarQuizIa({
+      pedido,
+      tema: temaIa || null,
+      nivelDificuldade: nivelIa || null,
+      quantidadePerguntas: quantidadeIa,
+      usarNoticias,
+    });
+    // Mantém a data escolhida no formulário; o resto vira rascunho editável
+    setForm((f) => ({ ...r.quiz, dataDisponivel: f.dataDisponivel }));
+    setErro('');
+    setSucesso('Rascunho gerado pela IA. Revise as perguntas abaixo e clique em "Criar quiz".');
+    return r;
   }
 
   async function salvar(e: FormEvent) {
@@ -80,6 +99,45 @@ export default function AdminQuizzes() {
 
   return (
     <>
+      <PainelIa
+        titulo="Gerar quiz com IA"
+        placeholder="Ex.: 5 perguntas sobre a qualidade do ar e queimadas, para iniciantes"
+        onGerar={gerarComIa}
+      >
+        <div className="grid-2">
+          <label className="field">
+            <span>Tema</span>
+            <select className="input" value={temaIa} onChange={(e) => setTemaIa(e.target.value as Temas | '')}>
+              <option value="">A IA escolhe</option>
+              {Object.entries(TEMAS).map(([valor, rotulo]) => (
+                <option key={valor} value={valor}>{rotulo}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Dificuldade</span>
+            <select className="input" value={nivelIa} onChange={(e) => setNivelIa(e.target.value as NivelDificuldade | '')}>
+              <option value="">Misturar níveis</option>
+              <option value="FACIL">Fácil</option>
+              <option value="MEDIO">Médio</option>
+              <option value="DIFICIL">Difícil</option>
+            </select>
+          </label>
+        </div>
+        <label className="field">
+          <span>Perguntas</span>
+          <input
+            className="input"
+            type="number"
+            min={1}
+            max={10}
+            value={quantidadeIa}
+            onChange={(e) => setQuantidadeIa(Number(e.target.value))}
+            required
+          />
+        </label>
+      </PainelIa>
+
       <form className="card form" onSubmit={salvar}>
         <h2 className="card-title">Novo quiz</h2>
         <label className="field">

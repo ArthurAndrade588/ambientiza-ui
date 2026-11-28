@@ -56,6 +56,7 @@ export const api: AmbientizaApi = {
   buscarEstatisticas: () => http('/usuario/me/estatisticas'),
   listarResgates: () => http('/usuario/me/resgates'),
   listarTarefasDoDia: () => http('/tarefas/hoje'),
+  iniciarTarefa: (idTarefa) => enviar('POST', `/tarefas/${idTarefa}/iniciar`),
   concluirTarefa: (idTarefa) => enviar('POST', `/tarefas/${idTarefa}/concluir`),
   listarQuizzes: () => http('/quiz'),
   buscarQuiz: (idQuiz) => http(`/quiz/${idQuiz}`),
@@ -79,4 +80,6 @@ export const adminApi: AdminApi = {
   listarQuizzes: () => http('/admin/quizzes'),
   criarQuiz: (dados) => enviar('POST', '/admin/quizzes', dados),
   removerQuiz: (id) => enviar('DELETE', `/admin/quizzes/${id}`),
+  gerarQuizIa: (dados) => enviar('POST', '/admin/ia/quiz', dados),
+  gerarTarefasIa: (dados) => enviar('POST', '/admin/ia/tarefas', dados),
 };

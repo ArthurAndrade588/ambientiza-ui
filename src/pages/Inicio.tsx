@@ -4,6 +4,7 @@ import { useAuth, useUsuario } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { QuizDisponivel, TarefaDoDia } from '../types';
 import { formatarPontos, mensagemErro, primeiroNome } from '../utils';
+import MissaoConteudo from './MissaoConteudo';
 
 export default function Inicio() {
   const usuario = useUsuario();
@@ -23,15 +24,17 @@ export default function Inicio() {
       .catch((e) => setErro(mensagemErro(e)));
   }, [usuario.idUsuario]);
 
-  async function concluir(tarefa: TarefaDoDia) {
-    if (tarefa.concluida || pendente !== null) return;
+  async function concluir(tarefa: TarefaDoDia): Promise<boolean> {
+    if (tarefa.concluida || pendente !== null) return false;
     setPendente(tarefa.idTarefa);
     setErro('');
     try {
       atualizarUsuario(await api.concluirTarefa(tarefa.idTarefa));
       setTarefas((ts) => ts?.map((t) => (t.idTarefa === tarefa.idTarefa ? { ...t, concluida: true } : t)) ?? null);
+      return true;
     } catch (e) {
       setErro(mensagemErro(e));
+      return false;
     } finally {
       setPendente(null);
     }
@@ -68,7 +71,9 @@ export default function Inicio() {
                 type="button"
                 className={`check ${t.concluida ? 'done' : ''}`}
                 onClick={() => concluir(t)}
-                disabled={t.concluida || pendente !== null}
+                // Missões de artigo/vídeo são concluídas sozinhas quando o tempo mínimo é atingido
+                disabled={t.concluida || pendente !== null || !!t.link}
+                title={t.link && !t.concluida ? 'Conclui sozinha ao completar o tempo' : undefined}
                 aria-label={t.concluida ? `${t.titulo} concluída` : `Concluir ${t.titulo}`}
               >
                 {t.concluida && (
@@ -77,7 +82,17 @@ export default function Inicio() {
                   </svg>
                 )}
               </button>
-              <span className={`mission-title ${t.concluida ? 'done' : ''}`}>{t.titulo}</span>
+              <div className="mission-info">
+                <span className={`mission-title ${t.concluida ? 'done' : ''}`}>{t.titulo}</span>
+                {t.link && t.tipoConteudo && t.tempoMinimoSegundos && !t.concluida && (
+                  <MissaoConteudo
+                    tarefa={t}
+                    idUsuario={usuario.idUsuario}
+                    onIniciar={() => api.iniciarTarefa(t.idTarefa)}
+                    onCompleto={() => concluir(t)}
+                  />
+                )}
+              </div>
               <span className="points">+{t.pontosRecompensa}</span>
             </li>
           ))}

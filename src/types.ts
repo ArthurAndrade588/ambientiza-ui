@@ -5,6 +5,7 @@ export type Status = 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDO';
 export type Temas = 'GESTAO_RECICLAGEM' | 'CONSUMO_CONSCIENTE' | 'PRESERVACAO_BIODIVERSIDADE_LOCAL';
 export type NivelDificuldade = 'FACIL' | 'MEDIO' | 'DIFICIL';
 export type Papel = 'USUARIO' | 'ADMIN';
+export type TipoConteudo = 'ARTIGO' | 'VIDEO';
 
 export interface Usuario {
   idUsuario: number;
@@ -23,6 +24,12 @@ export interface Tarefa {
   descricao: string;
   pontosRecompensa: number;
   tipo: Tipo;
+  /** Missão de conteúdo: link do artigo ou vídeo do YouTube + tempo mínimo para concluir. */
+  link: string | null;
+  tipoConteudo: TipoConteudo | null;
+  tempoMinimoSegundos: number | null;
+  /** Artigo pode abrir dentro do app; se não, abre em outra aba. Calculado pelo backend ao salvar. */
+  permiteIncorporar?: boolean;
 }
 
 export interface TarefaDoDia extends Tarefa {
@@ -130,6 +137,44 @@ export interface QuizRequest {
   }[];
 }
 
+export interface GerarQuizIaRequest {
+  pedido: string;
+  tema: Temas | null;
+  nivelDificuldade: NivelDificuldade | null;
+  quantidadePerguntas: number;
+  usarNoticias: boolean;
+}
+
+export type FormatoMissao = 'ACOES' | 'LEITURA' | 'MISTO';
+
+export interface GerarTarefasIaRequest {
+  pedido: string;
+  tipo: Tipo | null;
+  quantidade: number;
+  usarNoticias: boolean;
+  /** LEITURA/MISTO: missões de ler notícias recentes, com link e tempo de leitura. */
+  formato: FormatoMissao;
+}
+
+export interface FonteIa {
+  titulo: string;
+  url: string;
+  site: string;
+}
+
+/** Rascunhos gerados pela IA: nada é salvo até o admin revisar e confirmar. */
+export interface QuizGerado {
+  quiz: QuizRequest;
+  fontes: FonteIa[];
+  aviso: string | null;
+}
+
+export interface TarefasGeradas {
+  tarefas: TarefaRequest[];
+  fontes: FonteIa[];
+  aviso: string | null;
+}
+
 export interface AmbientizaApi {
   login(dados: LoginUsuario): Promise<LoginResponse>;
   cadastrar(dados: Cadastro): Promise<LoginResponse>;
@@ -137,6 +182,7 @@ export interface AmbientizaApi {
   buscarUsuario(): Promise<Usuario>;
   buscarEstatisticas(): Promise<Estatisticas>;
   listarTarefasDoDia(): Promise<TarefaDoDia[]>;
+  iniciarTarefa(idTarefa: number): Promise<void>;
   concluirTarefa(idTarefa: number): Promise<Usuario>;
   listarQuizzes(): Promise<QuizDisponivel[]>;
   buscarQuiz(idQuiz: number): Promise<QuizDoDia>;
@@ -159,4 +205,6 @@ export interface AdminApi {
   listarQuizzes(): Promise<Quiz[]>;
   criarQuiz(dados: QuizRequest): Promise<Quiz>;
   removerQuiz(id: number): Promise<void>;
+  gerarQuizIa(dados: GerarQuizIaRequest): Promise<QuizGerado>;
+  gerarTarefasIa(dados: GerarTarefasIaRequest): Promise<TarefasGeradas>;
 }
