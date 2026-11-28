@@ -6,6 +6,7 @@ import type { QuizDisponivel, QuizDoDia, QuizTentativaDiaria, ResultadoResposta 
 import { diasParaExpirar, mensagemErro, PONTOS_POR_DIFICULDADE, ROTULO_DIFICULDADE } from '../utils';
 import { IconSparkles, IconTrophy } from '../components/Icons';
 import { dispararConfete } from '../components/Confetti';
+import { sons } from '../utils/som';
 
 export function QuizLista() {
   const usuario = useUsuario();
@@ -134,6 +135,9 @@ export default function QuizPage() {
       setResultado(res);
       if (res.correta) {
         dispararConfete();
+        sons.acertoQuiz();
+      } else {
+        sons.erroQuiz();
       }
     });
 
@@ -143,6 +147,7 @@ export default function QuizPage() {
       atualizarUsuario(r.usuario);
       setTentativa(r.tentativa);
       dispararConfete();
+      sons.finalizarQuiz();
     });
 
   function proxima() {
@@ -256,7 +261,12 @@ export default function QuizPage() {
             role="radio"
             aria-checked={selecionada === a.idQuizAlternativas}
             className={classeOpcao(a.idQuizAlternativas)}
-            onClick={() => !resultado && setSelecionada(a.idQuizAlternativas)}
+            onClick={() => {
+              if (!resultado) {
+                sons.click();
+                setSelecionada(a.idQuizAlternativas);
+              }
+            }}
             disabled={enviando || (resultado !== null && a.idQuizAlternativas !== selecionada && a.idQuizAlternativas !== resultado.idAlternativaCorreta)}
           >
             <span className="opt-badge">{['A', 'B', 'C', 'D', 'E'][i] ?? (i + 1)}</span>

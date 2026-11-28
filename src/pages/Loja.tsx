@@ -5,6 +5,7 @@ import type { Recompensa } from '../types';
 import { formatarPontos, mensagemErro } from '../utils';
 import { IconCoin } from '../components/Icons';
 import { dispararConfete } from '../components/Confetti';
+import { sons } from '../utils/som';
 
 function iconeRecompensa(nome: string): string {
   const n = nome.toLowerCase();
@@ -41,6 +42,7 @@ export default function Loja() {
       setRecompensas(await api.listarRecompensas());
       setMensagem({ tipo: 'ok', texto: `"${r.nome}" resgatado com sucesso!` });
       dispararConfete();
+      sons.resgatarLoja();
     } catch (e) {
       setMensagem({ tipo: 'erro', texto: mensagemErro(e) });
     } finally {

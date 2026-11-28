@@ -8,6 +8,8 @@ import MissaoConteudo from './MissaoConteudo';
 import { IconCoin, IconFire, IconLeaf, IconSparkles } from '../components/Icons';
 import { calcularNivel } from '../components/NivelEco';
 import { dispararConfete } from '../components/Confetti';
+import { sons } from '../utils/som';
+import BotaoSom from '../components/BotaoSom';
 
 export default function Inicio() {
   const usuario = useUsuario();
@@ -37,6 +39,7 @@ export default function Inicio() {
       atualizarUsuario(await api.concluirTarefa(tarefa.idTarefa));
       setTarefas((ts) => ts?.map((t) => (t.idTarefa === tarefa.idTarefa ? { ...t, concluida: true } : t)) ?? null);
       dispararConfete();
+      sons.concluirMissao();
       return true;
     } catch (e) {
       setErro(mensagemErro(e));
@@ -59,6 +62,7 @@ export default function Inicio() {
             <span>{nivelInfo.icone}</span>
             <span>Nível {nivelInfo.nivel} · {nivelInfo.titulo}</span>
           </span>
+          <BotaoSom />
         </div>
         <h1 className="title">Olá, {primeiroNome(usuario.nome)} 👋</h1>
         <p className="subtitle">Continue sua jornada sustentável</p>

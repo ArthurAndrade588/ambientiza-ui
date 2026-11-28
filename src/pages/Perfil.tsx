@@ -5,6 +5,7 @@ import type { Estatisticas, ResgateRecompensa } from '../types';
 import { formatarPontos, mensagemErro, mesAno, semanaOfensiva } from '../utils';
 import { calcularNivel } from '../components/NivelEco';
 import { IconCheckCircle, IconQuiz } from '../components/Icons';
+import BotaoSom from '../components/BotaoSom';
 
 export default function Perfil() {
   const usuario = useUsuario();
@@ -154,6 +155,15 @@ export default function Perfil() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Configurações de Áudio */}
+      <section className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div>
+          <strong style={{ display: 'block', fontSize: 16, color: 'var(--dark)' }}>Efeitos sonoros</strong>
+          <span className="hint">Áudio tátil nas missões, quizzes e loja</span>
+        </div>
+        <BotaoSom />
       </section>
 
       {erro && <p className="error" role="alert">{erro}</p>}
