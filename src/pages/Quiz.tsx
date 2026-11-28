@@ -4,6 +4,8 @@ import { useAuth, useUsuario } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { QuizDisponivel, QuizDoDia, QuizTentativaDiaria, ResultadoResposta } from '../types';
 import { diasParaExpirar, mensagemErro, PONTOS_POR_DIFICULDADE, ROTULO_DIFICULDADE } from '../utils';
+import { IconSparkles, IconTrophy } from '../components/Icons';
+import { dispararConfete } from '../components/Confetti';
 
 export function QuizLista() {
   const usuario = useUsuario();
@@ -24,46 +26,54 @@ export function QuizLista() {
 
   return (
     <>
-      <h1 className="title">Quizzes</h1>
+      <header>
+        <h1 className="title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <IconSparkles width="24" height="24" style={{ color: 'var(--accent)' }} />
+          <span>Quizzes Ecológicos</span>
+        </h1>
+        <p className="subtitle">Teste seus conhecimentos e ganhe pontos diários</p>
+      </header>
+
       {quizzes.length === 0 ? (
-        <p className="hint">Nenhum quiz disponível hoje. Volte mais tarde!</p>
+        <section className="card centro">
+          <p className="hint">Nenhum quiz disponível hoje. Volte amanhã para novos desafios!</p>
+        </section>
       ) : (
         <p className="hint">
-          Cada quiz pode ser feito uma vez. Perguntas fáceis valem 10 pts, médias 30 pts e difíceis 50 pts.
-          Feito no dia, vale a pontuação total; quizzes de até 7 dias atrás ainda podem ser feitos, mas valem metade.
+          Perguntas fáceis (10 pts), médias (30 pts) e difíceis (50 pts). Quizzes do dia rendem pontuação integral;
+          quizzes de até 7 dias atrás valem 50%.
         </p>
       )}
+
       <section className="card">
         <ul className="lista">
           {quizzes.map(({ quiz, respondidas, tentativa, valeMetade }) => (
             <li key={quiz.idQuiz} className="list-row">
-              <span className="mission-title">
-                {quiz.titulo}
-                <br />
+              <span className="mission-info">
+                <span className="mission-title">{quiz.titulo}</span>
                 <small className="hint">
                   {tentativa
-                    ? `Concluído: ${tentativa.acerto} de ${quiz.totalPerguntas} (+${tentativa.pontosGanhos} pts)`
+                    ? `Concluído: ${tentativa.acerto} de ${quiz.totalPerguntas} acertos (+${tentativa.pontosGanhos} pts)`
                     : `${quiz.totalPerguntas} perguntas`}
                 </small>
                 {!tentativa && (
-                  <>
-                    <br />
+                  <div>
                     {valeMetade ? (
                       <span className="selo selo-metade">
-                        Atrasado · vale metade · {rotuloExpiracao(diasParaExpirar(quiz.dataDisponivel))}
+                        Atrasado · 50% dos pontos · {rotuloExpiracao(diasParaExpirar(quiz.dataDisponivel))}
                       </span>
                     ) : (
                       <span className="selo selo-integral">Quiz de hoje · pontos integrais</span>
                     )}
-                  </>
+                  </div>
                 )}
               </span>
               <button
                 type="button"
-                className={tentativa ? 'btn' : 'btn btn-primary'}
+                className={tentativa ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
                 onClick={() => navigate(`/quiz/${quiz.idQuiz}`)}
               >
-                {tentativa ? 'Ver resultado' : respondidas > 0 ? 'Continuar' : 'Jogar'}
+                {tentativa ? 'Resultado' : respondidas > 0 ? 'Continuar' : 'Jogar'}
               </button>
             </li>
           ))}
@@ -120,7 +130,11 @@ export default function QuizPage() {
   const confirmar = (idPergunta: number) =>
     executar(async () => {
       if (selecionada === null) return;
-      setResultado(await api.responderPergunta(idPergunta, selecionada));
+      const res = await api.responderPergunta(idPergunta, selecionada);
+      setResultado(res);
+      if (res.correta) {
+        dispararConfete();
+      }
     });
 
   const finalizar = () =>
@@ -128,6 +142,7 @@ export default function QuizPage() {
       const r = await api.finalizarQuiz(idQuiz);
       atualizarUsuario(r.usuario);
       setTentativa(r.tentativa);
+      dispararConfete();
     });
 
   function proxima() {
@@ -151,16 +166,24 @@ export default function QuizPage() {
   if (tentativa) {
     return (
       <>
-        <h1 className="title">{dados.quiz.titulo} concluído</h1>
+        <header>
+          <h1 className="title">{dados.quiz.titulo} concluído</h1>
+          <p className="subtitle">Excelente dedicação à causa ambiental!</p>
+        </header>
+
         <section className="card resultado">
+          <div className="resultado-trophy" aria-hidden="true">
+            <IconTrophy width="36" height="36" />
+          </div>
           <span className="stat-label">Você acertou</span>
           <strong className="stat-value">{tentativa.acerto} de {total}</strong>
           <span className="points-lg">+{tentativa.pontosGanhos} pts</span>
           {tentativa.dataJogada !== dados.quiz.dataDisponivel && (
-            <span className="hint">Feito depois do dia do quiz: metade dos pontos.</span>
+            <span className="hint">Feito após a data oficial: pontuação com 50% de valor.</span>
           )}
         </section>
-        <p className="hint">Você já concluiu este quiz. Confira os outros quizzes disponíveis!</p>
+
+        <p className="hint centro">Você já concluiu este quiz. Continue praticando nos outros desafios!</p>
         <div className="quiz-footer">
           <button type="button" className="btn btn-primary btn-block" onClick={() => navigate('/quiz')}>
             Ver outros quizzes
@@ -173,12 +196,14 @@ export default function QuizPage() {
   if (indice >= total) {
     return (
       <>
-        <h1 className="title">Quase lá!</h1>
-        <p className="hint">Você respondeu todas as perguntas.</p>
+        <header>
+          <h1 className="title">Quase lá!</h1>
+          <p className="subtitle">Você respondeu todas as perguntas deste quiz.</p>
+        </header>
         {erro && <p className="error" role="alert">{erro}</p>}
         <div className="quiz-footer">
           <button type="button" className="btn btn-primary btn-block" onClick={finalizar} disabled={enviando}>
-            {enviando ? 'Calculando...' : 'Ver resultado'}
+            {enviando ? 'Calculando pontuação...' : 'Ver resultado final'}
           </button>
         </div>
       </>
@@ -202,23 +227,29 @@ export default function QuizPage() {
   return (
     <>
       <div className="quiz-header">
-        <span className="hint">Pergunta {indice + 1} de {total}</span>
+        <div className="quiz-header-top">
+          <span>Pergunta {indice + 1} de {total}</span>
+          <span>{Math.round(((indice + 1) / total) * 100)}%</span>
+        </div>
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={indice + 1}>
           <span style={{ width: `${((indice + 1) / total) * 100}%` }} />
         </div>
       </div>
 
       <span className={`dificuldade dificuldade-${pergunta.nivelDificuldade.toLowerCase()}`}>
+        {pergunta.nivelDificuldade === 'FACIL' ? '🌱' : pergunta.nivelDificuldade === 'MEDIO' ? '⚡' : '⭐'}{' '}
         {ROTULO_DIFICULDADE[pergunta.nivelDificuldade]} · {valorPergunta} pts
         {dados.valeMetade && <s className="valor-original">{valorIntegral}</s>}
       </span>
+
       {dados.valeMetade && indice === 0 && !resultado && (
-        <p className="hint">Este quiz é de um dia anterior, então cada acerto vale metade dos pontos.</p>
+        <p className="hint">Este quiz é de um dia anterior, por isso cada acerto vale metade dos pontos.</p>
       )}
+
       <h1 className="question">{pergunta.enunciado}</h1>
 
       <div className="options" role="radiogroup" aria-label="Alternativas">
-        {pergunta.alternativas.map((a) => (
+        {pergunta.alternativas.map((a, i) => (
           <button
             key={a.idQuizAlternativas}
             type="button"
@@ -228,14 +259,15 @@ export default function QuizPage() {
             onClick={() => !resultado && setSelecionada(a.idQuizAlternativas)}
             disabled={enviando || (resultado !== null && a.idQuizAlternativas !== selecionada && a.idQuizAlternativas !== resultado.idAlternativaCorreta)}
           >
-            {a.texto}
+            <span className="opt-badge">{['A', 'B', 'C', 'D', 'E'][i] ?? (i + 1)}</span>
+            <span>{a.texto}</span>
           </button>
         ))}
       </div>
 
       {resultado && (
         <p className={resultado.correta ? 'feedback ok' : 'feedback fail'} role="status">
-          {resultado.correta ? `Resposta correta! +${valorPergunta} pts` : 'Resposta incorreta.'}
+          {resultado.correta ? `✓ Resposta correta! +${valorPergunta} pts` : '✗ Resposta incorreta.'}
         </p>
       )}
 

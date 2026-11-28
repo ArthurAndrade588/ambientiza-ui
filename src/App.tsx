@@ -7,6 +7,7 @@ import Perfil from './pages/Perfil';
 import Login from './pages/Login';
 import CadastroPage from './pages/Cadastro';
 import Admin from './pages/Admin';
+import { IconAdmin, IconHome, IconLoja, IconPerfil, IconQuiz } from './components/Icons';
 
 function Layout() {
   const { usuario, carregando } = useAuth();
@@ -20,11 +21,28 @@ function Layout() {
         <Outlet />
       </main>
       <nav className="bottom-nav" aria-label="Navegação principal" style={{ gridTemplateColumns: `repeat(${admin ? 5 : 4}, 1fr)` }}>
-        <NavLink to="/" end>Início</NavLink>
-        <NavLink to="/quiz">Quiz</NavLink>
-        <NavLink to="/loja">Loja</NavLink>
-        <NavLink to="/perfil">Perfil</NavLink>
-        {admin && <NavLink to="/admin">Admin</NavLink>}
+        <NavLink to="/" end>
+          <IconHome />
+          <span>Início</span>
+        </NavLink>
+        <NavLink to="/quiz">
+          <IconQuiz />
+          <span>Quiz</span>
+        </NavLink>
+        <NavLink to="/loja">
+          <IconLoja />
+          <span>Loja</span>
+        </NavLink>
+        <NavLink to="/perfil">
+          <IconPerfil />
+          <span>Perfil</span>
+        </NavLink>
+        {admin && (
+          <NavLink to="/admin">
+            <IconAdmin />
+            <span>Admin</span>
+          </NavLink>
+        )}
       </nav>
     </>
   );

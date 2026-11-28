@@ -3,6 +3,20 @@ import { useAuth, useUsuario } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { Recompensa } from '../types';
 import { formatarPontos, mensagemErro } from '../utils';
+import { IconCoin } from '../components/Icons';
+import { dispararConfete } from '../components/Confetti';
+
+function iconeRecompensa(nome: string): string {
+  const n = nome.toLowerCase();
+  if (n.includes('muda') || n.includes('árvore') || n.includes('arvore') || n.includes('planta') || n.includes('semente')) return '🌱';
+  if (n.includes('copo') || n.includes('garrafa') || n.includes('caneca') || n.includes('squeeze')) return '🥤';
+  if (n.includes('ecobag') || n.includes('bolsa') || n.includes('sacola')) return '🛍️';
+  if (n.includes('cupom') || n.includes('desconto')) return '🏷️';
+  if (n.includes('adesivo') || n.includes('pin') || n.includes('broche')) return '🎨';
+  if (n.includes('camisa') || n.includes('camiseta')) return '👕';
+  if (n.includes('livro') || n.includes('guia') || n.includes('manual')) return '📚';
+  return '🎁';
+}
 
 export default function Loja() {
   const usuario = useUsuario();
@@ -19,13 +33,14 @@ export default function Loja() {
   }, []);
 
   async function resgatar(r: Recompensa) {
-    if (!window.confirm(`Resgatar "${r.nome}" por ${formatarPontos(r.custo)} pts?`)) return;
+    if (!window.confirm(`Confirmar resgate de "${r.nome}" por ${formatarPontos(r.custo)} pts?`)) return;
     setPendente(r.idRecompensa);
     setMensagem(null);
     try {
       atualizarUsuario(await api.resgatar(r.idRecompensa));
       setRecompensas(await api.listarRecompensas());
       setMensagem({ tipo: 'ok', texto: `"${r.nome}" resgatado com sucesso!` });
+      dispararConfete();
     } catch (e) {
       setMensagem({ tipo: 'erro', texto: mensagemErro(e) });
     } finally {
@@ -35,24 +50,39 @@ export default function Loja() {
 
   return (
     <>
-      <h1 className="title">Loja de recompensas</h1>
+      <header>
+        <h1 className="title">Loja Sustentável</h1>
+        <p className="subtitle">Troque seus pontos acumulados por recompensas reais e ecológicas</p>
+      </header>
 
       <section className="balance-card">
-        <span className="stat-label">Seu saldo</span>
-        <strong className="balance-value">{formatarPontos(usuario.saldo)} pts</strong>
+        <span className="stat-label">Saldo sustentável disponível</span>
+        <strong className="balance-value">
+          <IconCoin width="30" height="30" aria-hidden="true" />
+          <span>{formatarPontos(usuario.saldo)} pts</span>
+        </strong>
       </section>
 
-      {!recompensas && !mensagem && <p className="hint">Carregando recompensas...</p>}
+      {!recompensas && !mensagem && <p className="hint">Carregando recompensas ecológicas...</p>}
 
       {recompensas?.map((r) => {
         const esgotado = r.estoque <= 0;
         const semSaldo = usuario.saldo < r.custo;
+        const estoqueBaixo = r.estoque > 0 && r.estoque <= 3;
+
         return (
           <article key={r.idRecompensa} className="card reward">
-            <div>
+            <div className="reward-icon-box" aria-hidden="true">
+              {iconeRecompensa(r.nome)}
+            </div>
+            <div className="reward-content">
               <h2 className="reward-name">{r.nome}</h2>
               <span className="stat-label">
-                {formatarPontos(r.custo)} pts · estoque {r.estoque}
+                <strong style={{ color: 'var(--primary)' }}>{formatarPontos(r.custo)} pts</strong>
+                {' · '}
+                <span className={`reward-badge-stock ${estoqueBaixo ? 'low' : ''}`}>
+                  {esgotado ? 'esgotado' : estoqueBaixo ? `restam ${r.estoque}` : `estoque: ${r.estoque}`}
+                </span>
               </span>
             </div>
             <button
@@ -73,7 +103,7 @@ export default function Loja() {
         </p>
       )}
 
-      <p className="hint">O resgate desconta seus pontos e registra o pedido de uma vez.</p>
+      <p className="hint">O resgate desconta automaticamente os pontos e emite o comprovante para retirada.</p>
     </>
   );
 }

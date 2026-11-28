@@ -3,6 +3,8 @@ import { useAuth, useUsuario } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { Estatisticas, ResgateRecompensa } from '../types';
 import { formatarPontos, mensagemErro, mesAno, semanaOfensiva } from '../utils';
+import { calcularNivel } from '../components/NivelEco';
+import { IconCheckCircle, IconQuiz } from '../components/Icons';
 
 export default function Perfil() {
   const usuario = useUsuario();
@@ -10,6 +12,8 @@ export default function Perfil() {
   const [estatisticas, setEstatisticas] = useState<Estatisticas | null>(null);
   const [resgates, setResgates] = useState<ResgateRecompensa[] | null>(null);
   const [erro, setErro] = useState('');
+
+  const nivelInfo = calcularNivel(usuario.saldo);
 
   useEffect(() => {
     Promise.all([api.buscarEstatisticas(), api.listarResgates()])
@@ -22,6 +26,37 @@ export default function Perfil() {
 
   const semana = semanaOfensiva(usuario.ultimaAtividade, usuario.ofensivaAtual);
 
+  const conquistas = [
+    {
+      id: 'primeira-acao',
+      nome: 'Primeira Missão',
+      icone: '🌱',
+      desbloqueada: (estatisticas?.tarefasFeitas ?? 0) >= 1,
+      descricao: 'Concluiu 1 missão',
+    },
+    {
+      id: 'chama-verde',
+      nome: 'Fogo Verde',
+      icone: '🔥',
+      desbloqueada: usuario.ofensivaAtual >= 3,
+      descricao: 'Ofensiva de 3 dias',
+    },
+    {
+      id: 'eco-quiz',
+      nome: 'Mente Consciente',
+      icone: '🧠',
+      desbloqueada: (estatisticas?.quizzesFeitos ?? 0) >= 1,
+      descricao: 'Fez 1 quiz',
+    },
+    {
+      id: 'resgate',
+      nome: 'Impacto Real',
+      icone: '🎁',
+      desbloqueada: (resgates?.length ?? 0) >= 1,
+      descricao: 'Resgatou na loja',
+    },
+  ];
+
   return (
     <>
       <header className="profile-header">
@@ -32,6 +67,27 @@ export default function Perfil() {
         </div>
       </header>
 
+      {/* Cartão de Nível e Progresso */}
+      <section className="card">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span className="stat-label">Classificação Atual</span>
+          <span className="level-pill">
+            <span>{nivelInfo.icone}</span>
+            <span>Nível {nivelInfo.nivel} · {nivelInfo.titulo}</span>
+          </span>
+        </div>
+        <div className="level-progress-box">
+          <div className="level-progress-bar">
+            <span style={{ width: `${nivelInfo.progressoPct}%` }} />
+          </div>
+          <div className="level-progress-labels">
+            <span>{nivelInfo.pontosAtuais} pts</span>
+            <span>Próximo nível: {nivelInfo.pontosProximo} pts ({nivelInfo.progressoPct}%)</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Rastreador de Ofensiva Semanal */}
       <section className="card">
         <h2 className="card-title no-border">
           Ofensiva atual: {usuario.ofensivaAtual} {usuario.ofensivaAtual === 1 ? 'dia' : 'dias'}
@@ -39,31 +95,61 @@ export default function Perfil() {
         <ul className="week">
           {semana.map((d, i) => (
             <li key={i} className="day">
-              <span className={`dot ${d.ativo ? 'on' : ''}`} />
+              <span className={`dot ${d.ativo ? 'on' : ''} ${d.hoje ? 'today-dot' : ''}`}>
+                {d.ativo ? '🔥' : ''}
+              </span>
               <span className={d.hoje ? 'today' : ''}>{d.letra}</span>
             </li>
           ))}
         </ul>
       </section>
 
+      {/* Estatísticas */}
       <section className="stat-grid">
-        <div className="card">
-          <span className="stat-label">Tarefas feitas</span>
+        <div className="card stat-card saldo">
+          <div className="stat-header">
+            <span className="stat-label">Tarefas feitas</span>
+            <div className="stat-icon">
+              <IconCheckCircle width="18" height="18" />
+            </div>
+          </div>
           <strong className="stat-value">{estatisticas?.tarefasFeitas ?? '–'}</strong>
         </div>
-        <div className="card">
-          <span className="stat-label">Quizzes</span>
+        <div className="card stat-card streak">
+          <div className="stat-header">
+            <span className="stat-label">Quizzes feitos</span>
+            <div className="stat-icon">
+              <IconQuiz width="18" height="18" />
+            </div>
+          </div>
           <strong className="stat-value">{estatisticas?.quizzesFeitos ?? '–'}</strong>
         </div>
       </section>
 
+      {/* Conquistas Sustentáveis */}
       <section className="card">
-        <h2 className="card-title">Últimos resgates</h2>
-        {resgates?.length === 0 && <p className="hint">Nenhum resgate ainda.</p>}
+        <h2 className="card-title">Conquistas Sustentáveis</h2>
+        <div className="achievements-grid">
+          {conquistas.map((c) => (
+            <div key={c.id} className={`badge-item ${c.desbloqueada ? 'unlocked' : ''}`}>
+              <span className="badge-icon" aria-hidden="true">{c.icone}</span>
+              <div className="badge-info">
+                <span className="badge-name">{c.nome}</span>
+                <span className="badge-status">{c.desbloqueada ? 'Desbloqueada' : c.descricao}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Últimos Resgates */}
+      <section className="card">
+        <h2 className="card-title">Últimos resgates na loja</h2>
+        {resgates?.length === 0 && <p className="hint">Nenhum resgate feito até o momento.</p>}
         <ul className="lista">
           {resgates?.slice(0, 5).map((r) => (
             <li key={r.idResgate} className="list-row">
-              <span>{r.nomeRecompensa}</span>
+              <span style={{ fontWeight: 600 }}>{r.nomeRecompensa}</span>
               <span className="muted-right">−{formatarPontos(r.pontosGastos)} pts</span>
             </li>
           ))}
