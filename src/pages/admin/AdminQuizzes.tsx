@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { adminApi } from '../../services/api';
+import Confirmacao from '../../components/Confirmacao';
 import type { NivelDificuldade, Quiz, QuizRequest, Temas } from '../../types';
 import { hoje, mensagemErro, paraData } from '../../utils';
 import PainelIa from './PainelIa';
@@ -29,6 +30,8 @@ export default function AdminQuizzes() {
   const [quizzes, setQuizzes] = useState<Quiz[] | null>(null);
   const [form, setForm] = useState<QuizRequest>(formVazio);
   const [erro, setErro] = useState('');
+  // Item esperando o admin confirmar a remoção
+  const [removendo, setRemovendo] = useState<Quiz | null>(null);
   const [sucesso, setSucesso] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [temaIa, setTemaIa] = useState<Temas | ''>('');
@@ -87,7 +90,6 @@ export default function AdminQuizzes() {
   }
 
   async function remover(q: Quiz) {
-    if (!window.confirm(`Remover "${q.titulo}" de ${paraData(q.dataDisponivel).toLocaleDateString('pt-BR')}?`)) return;
     setErro('');
     try {
       await adminApi.removerQuiz(q.idQuiz);
@@ -238,12 +240,28 @@ export default function AdminQuizzes() {
                   {paraData(q.dataDisponivel).toLocaleDateString('pt-BR')} · {TEMAS[q.tema]} · {q.totalPerguntas} perguntas
                 </span>
               </div>
-              <button type="button" className="btn btn-danger btn-xs" onClick={() => remover(q)}>Remover</button>
+              <button type="button" className="btn btn-danger btn-xs" onClick={() => setRemovendo(q)}>Remover</button>
             </li>
           ))}
         </ul>
         <p className="hint">O quiz do dia é o mais recente com data até hoje.</p>
       </section>
+
+      <Confirmacao
+        aberto={removendo !== null}
+        titulo="Remover quiz?"
+        icone="🧠"
+        textoConfirmar="Remover"
+        perigo
+        onCancelar={() => setRemovendo(null)}
+        onConfirmar={() => {
+          const item = removendo;
+          setRemovendo(null);
+          if (item) remover(item);
+        }}
+      >
+        {removendo && <p><strong>{removendo.titulo}</strong> de {paraData(removendo.dataDisponivel).toLocaleDateString('pt-BR')} será apagado. Isso não pode ser desfeito.</p>}
+      </Confirmacao>
     </>
   );
 }

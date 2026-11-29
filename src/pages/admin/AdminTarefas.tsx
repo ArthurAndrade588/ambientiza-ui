@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { adminApi } from '../../services/api';
+import Confirmacao from '../../components/Confirmacao';
 import type { FormatoMissao, Tarefa, TarefaRequest, Tipo, TipoConteudo } from '../../types';
 import { mensagemErro } from '../../utils';
 import PainelIa from './PainelIa';
@@ -21,6 +22,8 @@ export default function AdminTarefas() {
   const [form, setForm] = useState<TarefaRequest>(VAZIO);
   const [editando, setEditando] = useState<number | null>(null);
   const [erro, setErro] = useState('');
+  // Item esperando o admin confirmar a remoção
+  const [removendo, setRemovendo] = useState<Tarefa | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [tipoIa, setTipoIa] = useState<Tipo | ''>('');
   const [quantidadeIa, setQuantidadeIa] = useState(3);
@@ -99,7 +102,6 @@ export default function AdminTarefas() {
   }
 
   async function remover(t: Tarefa) {
-    if (!window.confirm(`Remover "${t.titulo}"?`)) return;
     setErro('');
     try {
       await adminApi.removerTarefa(t.idTarefa);
@@ -285,12 +287,28 @@ export default function AdminTarefas() {
               </div>
               <div className="row-actions">
                 <button type="button" className="btn btn-outline btn-xs" onClick={() => editar(t)}>Editar</button>
-                <button type="button" className="btn btn-danger btn-xs" onClick={() => remover(t)}>Remover</button>
+                <button type="button" className="btn btn-danger btn-xs" onClick={() => setRemovendo(t)}>Remover</button>
               </div>
             </li>
           ))}
         </ul>
       </section>
+
+      <Confirmacao
+        aberto={removendo !== null}
+        titulo="Remover missão?"
+        icone="🌿"
+        textoConfirmar="Remover"
+        perigo
+        onCancelar={() => setRemovendo(null)}
+        onConfirmar={() => {
+          const item = removendo;
+          setRemovendo(null);
+          if (item) remover(item);
+        }}
+      >
+        {removendo && <p><strong>{removendo.titulo}</strong> será apagada. Isso não pode ser desfeito.</p>}
+      </Confirmacao>
     </>
   );
 }

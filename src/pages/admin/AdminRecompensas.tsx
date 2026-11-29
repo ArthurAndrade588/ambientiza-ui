@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { adminApi } from '../../services/api';
+import Confirmacao from '../../components/Confirmacao';
 import type { Recompensa, RecompensaRequest } from '../../types';
 import { formatarPontos, mensagemErro } from '../../utils';
 
@@ -10,6 +11,8 @@ export default function AdminRecompensas() {
   const [form, setForm] = useState<RecompensaRequest>(VAZIO);
   const [editando, setEditando] = useState<number | null>(null);
   const [erro, setErro] = useState('');
+  // Item esperando o admin confirmar a remoção
+  const [removendo, setRemovendo] = useState<Recompensa | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   const carregar = () => adminApi.listarRecompensas().then(setItens).catch((e) => setErro(mensagemErro(e)));
@@ -43,7 +46,6 @@ export default function AdminRecompensas() {
   }
 
   async function remover(r: Recompensa) {
-    if (!window.confirm(`Remover "${r.nome}"?`)) return;
     setErro('');
     try {
       await adminApi.removerRecompensa(r.idRecompensa);
@@ -93,12 +95,28 @@ export default function AdminRecompensas() {
               </div>
               <div className="row-actions">
                 <button type="button" className="btn btn-outline btn-xs" onClick={() => editar(r)}>Editar</button>
-                <button type="button" className="btn btn-danger btn-xs" onClick={() => remover(r)}>Remover</button>
+                <button type="button" className="btn btn-danger btn-xs" onClick={() => setRemovendo(r)}>Remover</button>
               </div>
             </li>
           ))}
         </ul>
       </section>
+
+      <Confirmacao
+        aberto={removendo !== null}
+        titulo="Remover recompensa?"
+        icone="🎁"
+        textoConfirmar="Remover"
+        perigo
+        onCancelar={() => setRemovendo(null)}
+        onConfirmar={() => {
+          const item = removendo;
+          setRemovendo(null);
+          if (item) remover(item);
+        }}
+      >
+        {removendo && <p><strong>{removendo.nome}</strong> vai sair da Loja. Isso não pode ser desfeito.</p>}
+      </Confirmacao>
     </>
   );
 }

@@ -5,6 +5,7 @@ import type { Recompensa } from '../types';
 import { formatarPontos, mensagemErro } from '../utils';
 import { IconCoin } from '../components/Icons';
 import { dispararConfete } from '../components/Confetti';
+import Confirmacao from '../components/Confirmacao';
 import { sons } from '../utils/som';
 
 function iconeRecompensa(nome: string): string {
@@ -25,6 +26,8 @@ export default function Loja() {
   const [recompensas, setRecompensas] = useState<Recompensa[] | null>(null);
   const [pendente, setPendente] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
+  // Recompensa esperando o usuário confirmar o resgate
+  const [confirmando, setConfirmando] = useState<Recompensa | null>(null);
 
   useEffect(() => {
     api
@@ -34,7 +37,6 @@ export default function Loja() {
   }, []);
 
   async function resgatar(r: Recompensa) {
-    if (!window.confirm(`Confirmar resgate de "${r.nome}" por ${formatarPontos(r.custo)} pts?`)) return;
     setPendente(r.idRecompensa);
     setMensagem(null);
     try {
@@ -90,7 +92,7 @@ export default function Loja() {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => resgatar(r)}
+              onClick={() => setConfirmando(r)}
               disabled={esgotado || semSaldo || pendente !== null}
             >
               {esgotado ? 'Esgotado' : semSaldo ? 'Sem saldo' : pendente === r.idRecompensa ? '...' : 'Resgatar'}
@@ -106,6 +108,26 @@ export default function Loja() {
       )}
 
       <p className="hint">O resgate desconta automaticamente os pontos e emite o comprovante para retirada.</p>
+
+      <Confirmacao
+        aberto={confirmando !== null}
+        titulo={`Resgatar ${confirmando?.nome ?? ''}?`}
+        icone={confirmando ? iconeRecompensa(confirmando.nome) : null}
+        textoConfirmar="Resgatar"
+        onCancelar={() => setConfirmando(null)}
+        onConfirmar={() => {
+          const r = confirmando;
+          setConfirmando(null);
+          if (r) resgatar(r);
+        }}
+      >
+        {confirmando && (
+          <p>
+            Custa <strong>{formatarPontos(confirmando.custo)} pts</strong>. Seu saldo vai ficar em{' '}
+            <strong>{formatarPontos(usuario.saldo - confirmando.custo)} pts</strong>.
+          </p>
+        )}
+      </Confirmacao>
     </>
   );
 }

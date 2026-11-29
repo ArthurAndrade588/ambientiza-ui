@@ -1052,3 +1052,67 @@ textarea.input { resize: vertical; min-height: 84px; }
 .btn-som-label {
   font-size: 11px;
 }
+
+/* Janela de confirmação */
+.confirmacao {
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: min(380px, calc(100% - 32px));
+  max-width: none;
+  overflow: visible;
+}
+.confirmacao::backdrop {
+  background: rgba(20, 53, 42, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.confirmacao[open] { animation: confirmacaoEntrar 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.confirmacao[open]::backdrop { animation: confirmacaoFundo 0.2s ease; }
+@keyframes confirmacaoEntrar {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes confirmacaoFundo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirmacao[open], .confirmacao[open]::backdrop { animation: none; }
+}
+.confirmacao-cartao {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px 20px;
+  box-shadow: 0 24px 50px -12px rgba(20, 53, 42, 0.3);
+  text-align: center;
+  color: var(--text);
+}
+.confirmacao-icone {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: var(--primary-soft);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+.confirmacao-titulo { font-size: 19px; font-weight: 800; color: var(--dark); }
+.confirmacao-texto { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.confirmacao-texto strong { color: var(--dark); }
+.confirmacao-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+.confirmacao-icone.perigo { background: var(--danger-soft); }
+.btn-perigo {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 4px 0 #8e2a20, 0 6px 16px rgba(192, 57, 43, 0.3);
+}
+.btn-perigo:hover:not(:disabled) { background: #cf4436; }
+.btn-perigo:active:not(:disabled) { box-shadow: 0 1px 0 #8e2a20; }
