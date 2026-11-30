@@ -7,7 +7,7 @@ export default defineConfig({
     proxy: {
       // Spring Boot roda em :8080; o proxy evita configurar CORS no backend.
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'https://ambientiza.up.railway.app/',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
